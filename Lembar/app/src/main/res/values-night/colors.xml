@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#121214</color>
+    <color name="surface">#1C1C1F</color>
+    <color name="ink">#F2F0EC</color>
+    <color name="muted">#6F6E72</color>
+    <color name="hairline">#2A2A2E</color>
+    <color name="widget_bg">#F51C1C1F</color>
+</resources>

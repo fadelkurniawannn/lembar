@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FAF8F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#1B1B1D</color>
+    <color name="muted">#A3A19C</color>
+    <color name="hairline">#ECE9E4</color>
+    <color name="widget_bg">#F5FAF8F5</color>
+    <color name="ic_bg">#1B1B1D</color>
+</resources>

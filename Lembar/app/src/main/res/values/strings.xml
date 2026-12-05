@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lembar</string>
+    <string name="widget_label">Lembar · Tugas</string>
+    <string name="today">Hari ini</string>
+    <string name="hint_new">Tugas baru</string>
+    <string name="clear_done">Bersihkan</string>
+    <string name="empty">Semua beres.\nTambahkan tugas di bawah.</string>
+    <string name="widget_empty">Semua beres ✓</string>
+    <string name="all_done">Semua selesai</string>
+    <string name="remaining">%d tersisa</string>
+    <string name="cd_add">Tambah</string>
+    <string name="cd_delete">Hapus</string>
+</resources>
