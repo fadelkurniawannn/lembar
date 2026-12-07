@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TargetKu Preview</title>
+<style>
+/* VOICE: tenang, elegan, sedikit warna. IDEA: ponsel AMOLED di meja gelap, app + widget berdampingan.
+   PICTURE: dua perangkat yang berfungsi sungguhan. COLOUR: hitam murni, teks #EDEDED, aksen champagne #D4B483.
+   TYPE: Roboto (font sistem Android). LAYOUT: ponsel app kiri, layar beranda + widget kanan; menumpuk di bawah 760px. */
+:root{color-scheme:dark;--bg:#000;--surface:#0B0B0B;--line:#1C1C1C;--text:#EDEDED;--muted:#8A8A8A;--accent:#D4B483;--danger:#E8857A;--page:#050505}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 Roboto,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{padding:28px max(5vw,16px) 8px;max-width:1100px;margin:0 auto}
+.head h1{font-weight:300;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0}
+.head p{color:var(--muted);margin:8px 0 0;max-width:62ch;font-size:15px}
+.stage{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:24px max(5vw,16px) 48px;max-width:1100px;margin:0 auto}
+.dev{width:360px;max-width:100%}
+.cap{color:var(--muted);font-size:13px;text-align:center;margin-top:12px}
+.phone{background:var(--bg);border:1px solid #1a1a1a;border-radius:40px;height:740px;padding:10px;box-shadow:0 30px 80px -30px rgba(212,180,131,.12),0 0 0 6px #0c0c0c}
+.screen{height:100%;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.sbar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;color:var(--muted)}
+</style>
+<header class="head">
+  <h1>TargetKu</h1>
+  <p>Preview interaktif aplikasi dan widget. Ikon kalender di kanan atas mengganti tampilan tab dan kalender bulan. Ketuk tanggal untuk melihat targetnya, geser kiri/kanan untuk ganti bulan. Ketuk target untuk centang, tekan lama untuk hapus. Data di sini hanya contoh.</p>
+</header>
+
+<main class="stage">
+
+<style>
+.app{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 22px 14px}
+.cap2{font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.title{font-weight:300;font-size:34px;line-height:1.1;margin:2px 0 0}
+.tabs{display:flex;margin-top:16px;border-bottom:1px solid var(--line)}
+.tab{flex:1;height:48px;background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;position:relative;transition:color .2s}
+.tab[aria-selected=true]{color:var(--accent);font-weight:600}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+.nav{display:flex;align-items:center;margin-top:12px}
+.ib{width:48px;height:48px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.ib:active,.tab:active,.row:active{background:rgba(255,255,255,.06)}
+.plabel{flex:1;height:48px;border:0;background:none;font-size:17px;font-weight:500;cursor:pointer;position:relative;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plabel input,.datebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s ease-out}
+.ptext{font-size:12px;letter-spacing:.06em;color:var(--muted);text-align:right;min-height:18px;margin-top:6px}
+.list{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;scrollbar-width:none}
+.row{display:flex;align-items:center;gap:16px;min-height:56px;padding:10px 6px;border-radius:12px;cursor:pointer;user-select:none;-webkit-user-select:none;width:100%;border:0;background:none;text-align:left}
+.ck{width:22px;height:22px;flex:none}
+.rt{font-size:16px;display:block}
+.done .rt{color:var(--muted);text-decoration:line-through}
+.rd{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.rd.late{color:var(--danger)}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.inp{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px;margin-top:8px}
+.inp input[type=text]{flex:1;height:48px;background:none;border:0;padding:0 14px;font-size:16px;outline:none}
+.inp input::placeholder{color:var(--muted)}
+.datebtn{position:relative;height:48px;display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted);font-size:13px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.datebtn.on{color:var(--accent)}
+.add{width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);display:grid;place-items:center;cursor:pointer;flex:none}
+.add:active{filter:brightness(.85)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+.sheet.show{display:flex}
+.sheet>div{background:#111;border-top:1px solid var(--line);width:100%;padding:20px 22px 18px;border-radius:24px 24px 0 0}
+.sheet p{margin:0 0 14px}
+.sheet nav{display:flex;justify-content:flex-end;gap:8px}
+.sheet nav button{height:44px;padding:0 16px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--accent);font-weight:500}
+.sheet nav button.del{color:var(--danger)}
+.trow{display:flex;align-items:center;justify-content:space-between}
+.trow .ib{margin-right:-12px}
+#calToggle[aria-pressed=true]{color:var(--accent)}
+.datebtn{border:0;background:none}
+.cal{margin-top:6px}
+.ch{display:flex;align-items:center}
+.ch .ct{flex:1;height:48px;border:0;background:none;text-align:left;font-size:17px;font-weight:500;cursor:pointer;padding:0 4px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));touch-action:pan-y}
+.wk{height:28px;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.dc{height:42px;border:0;background:none;cursor:pointer;position:relative;display:grid;place-items:center;font-size:14px;color:var(--text);padding:0}
+.dc span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;transition:background .15s}
+.dc.out{color:#3D3D3D}
+.dc.today span{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);font-weight:700}
+.dc.sel span{background:var(--accent);color:#000;font-weight:700;box-shadow:none}
+.dc:active span{background:rgba(255,255,255,.08)}
+.dc i{position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.dc i.ok{background:var(--muted)}
+#pick .cal{margin:0}
+</style>
+<section class="dev" aria-label="Aplikasi">
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span id="clock">21:00</span><span>●●● 87%</span></div>
+    <div class="app">
+      <div class="cap2" id="today"></div>
+      <div class="trow"><h2 class="title">Target</h2>
+        <button class="ib" id="calToggle" aria-label="Mode kalender" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></button></div>
+      <div class="cal" id="calBlock" hidden></div>
+      <div id="periodBlock">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="nav">
+        <button class="ib" id="prev" aria-label="Periode sebelumnya"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="plabel" id="plabel"><span id="ptitle"></span></button>
+        <button class="ib" id="next" aria-label="Periode berikutnya"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      </div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="ptext" id="ptext"></div>
+      <div class="list" id="list"></div>
+      <form class="inp" id="form">
+        <input type="text" id="input" placeholder="Tambah target…" aria-label="Judul target" autocomplete="off">
+        <button type="button" class="datebtn" id="datebtn" aria-label="Pilih tenggat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><span id="duetxt">Tanggal</span></button>
+        <button class="add" aria-label="Tambah"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </form>
+    </div>
+    <div class="sheet" id="sheet"><div><p id="sheetmsg"></p><nav><button id="cancel">Batal</button><button class="del" id="confirm">Hapus</button></nav></div></div>
+    <div class="sheet" id="pick"><div><div class="cal" id="pickCal"></div><nav><button id="pickClear">Tanpa tanggal</button><button id="pickCancel">Batal</button></nav></div></div>
+  </div></div>
+  <div class="cap">Aplikasi · mode kalender, atau tab Tahun / Bulan / Minggu / Hari</div>
+</section>
+
+<style>
+.home{background:radial-gradient(120% 70% at 30% 0%,#14110c 0%,#000 60%)}
+.wgt{margin:40px 16px 0;background:#000;border:1px solid var(--line);border-radius:24px;padding:16px;height:230px;display:flex;flex-direction:column}
+.wh{display:flex;align-items:center;cursor:pointer}
+.wd{font-size:10px;letter-spacing:.1em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt{font-weight:300;font-size:20px}
+.wc{color:var(--accent);font-size:14px;margin-left:auto}
+.wl{flex:1;overflow-y:auto;margin-top:6px;scrollbar-width:none}
+.wr{display:flex;align-items:center;gap:12px;height:40px;cursor:pointer;width:100%;border:0;background:none;text-align:left;padding:0}
+.wr svg{width:18px;height:18px;flex:none}
+.wr span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr.done span{color:var(--muted);text-decoration:line-through}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding:34px 30px 0}
+.icons i{aspect-ratio:1;border-radius:16px;background:#0d0d0d;border:1px solid #161616;display:block}
+.icons i.me{background:#000;display:grid;place-items:center;border-color:#222}
+</style>
+<section class="dev" aria-label="Widget">
+  <div class="phone"><div class="screen home">
+    <div class="sbar"><span id="clock2">21:00</span><span>●●● 87%</span></div>
+    <div class="wgt">
+      <div class="wh" id="wopen" title="Buka aplikasi"><div><div class="wd" id="wdate"></div><div class="wt">Hari ini</div></div><div class="wc" id="wcount"></div></div>
+      <div class="wl" id="wlist"></div>
+    </div>
+    <div class="icons" aria-hidden="true"><i></i><i></i><i></i><i class="me"><svg width="34" height="34" viewBox="20 20 68 68" fill="none" stroke="#D4B483" stroke-linecap="round" stroke-linejoin="round"><circle cx="54" cy="54" r="22" stroke-width="2.5"/><path d="M44 55l7 7 14-15" stroke-width="3"/></svg></i><i></i><i></i><i></i><i></i></div>
+  </div></div>
+  <div class="cap">Widget layar beranda (4×2) · centang langsung dari sini</div>
+</section>
+
+</main>
+
+<script>
+{
+const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const MON3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const P=[['YEAR','Tahun'],['MONTH','Bulan'],['WEEK','Minggu'],['DAY','Hari']];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const short=d=>`${d.getDate()} ${MON3[d.getMonth()]}`;
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const key=(p,d)=>p==='YEAR'?`${d.getFullYear()}`:p==='MONTH'?`${d.getFullYear()}-${pad(d.getMonth()+1)}`:p==='WEEK'?iso(monday(d)):iso(d);
+function label(p,d){
+  if(p==='YEAR')return `${d.getFullYear()}`;
+  if(p==='MONTH')return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  if(p==='WEEK'){const s=monday(d),e=addD(s,6);return `${short(s)}${s.getFullYear()!==e.getFullYear()?' '+s.getFullYear():''} – ${short(e)} ${e.getFullYear()}`}
+  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function shift(p,d,n){const x=new Date(d);if(p==='YEAR')x.setFullYear(x.getFullYear()+n);else if(p==='MONTH')x.setMonth(x.getMonth()+n);else x.setDate(x.getDate()+(p==='WEEK'?7*n:n));return x}
+
+const now=new Date();
+let id=1;
+const T=(title,p,done=false,due=null)=>({id:id++,title,period:p,key:key(p,now),due,done});
+const tasks=[
+  T('Baca 24 buku','YEAR'),T('Dana darurat 6 bulan','YEAR',false,`${now.getFullYear()}-12-31`),T('Lari 10K pertama','YEAR',true),
+  T('Olahraga 12 kali','MONTH'),T('Rapikan arsip dokumen','MONTH',true),T('Review anggaran bulanan','MONTH',false,iso(addD(now,5))),
+  T('Rapat evaluasi tim','WEEK',false,iso(addD(monday(now),3))),T('Bersihkan inbox','WEEK',true),
+  T('Jalan pagi 30 menit','DAY',true),T('Balas email penting','DAY'),T('Baca 20 halaman','DAY'),T('Siapkan bahan rapat besok','DAY',false,iso(addD(now,-1))),
+];
+let period='DAY',anchor=new Date(now),due=null,pending=null,shown=[],calMode=false,cal=null,onClear=null;
+const active=()=>calMode?'DAY':period;
+const WK=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const CHL='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+const CHR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+function marks(){
+  const m={};
+  tasks.forEach(t=>new Set([t.period==='DAY'?t.key:null,t.due].filter(Boolean)).forEach(s=>{m[s]=!!m[s]||!t.done}));
+  return m;
+}
+// Grid bulan ala Google Calendar: Senin di kiri, 6 baris, titik emas = ada target belum selesai, titik abu = semua selesai.
+function calendar(el,sel,onPick){
+  let m=new Date(sel.getFullYear(),sel.getMonth(),1),swiped=false,x0=null;
+  const go=n=>{m=new Date(m.getFullYear(),m.getMonth()+n,1);draw()};
+  function draw(){
+    const first=monday(m),mk=marks(),t=iso(new Date()),s=iso(sel);
+    let cells='';
+    for(let i=0;i<42;i++){
+      const d=addD(first,i),k=iso(d),has=k in mk;
+      const cls=['dc',d.getMonth()!==m.getMonth()?'out':'',k===t?'today':'',k===s?'sel':''].join(' ');
+      cells+=`<button class="${cls}" data-d="${k}" aria-label="${label('DAY',d)}${has?', ada target':''}"${k===s?' aria-current="date"':''}><span>${d.getDate()}</span>${has?`<i class="${mk[k]?'':'ok'}"></i>`:''}</button>`;
+    }
+    el.innerHTML=`<div class="ch"><button class="ct" data-a="today" title="Ke hari ini">${label('MONTH',m)}</button><button class="ib" data-a="-1" aria-label="Bulan sebelumnya">${CHL}</button><button class="ib" data-a="1" aria-label="Bulan berikutnya">${CHR}</button></div><div class="grid">${WK.map(w=>`<div class="wk">${w}</div>`).join('')}${cells}</div>`;
+  }
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b||swiped){swiped=false;return}
+    if(b.dataset.d||b.dataset.a==='today'){sel=b.dataset.d?parse(b.dataset.d):new Date();m=new Date(sel.getFullYear(),sel.getMonth(),1);draw();onPick(sel)}
+    else go(+b.dataset.a);
+  };
+  el.onpointerdown=e=>{x0=e.clientX;swiped=false};
+  el.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>50){swiped=true;go(e.clientX<x0?1:-1)}x0=null};
+  draw();
+  return {set(d){sel=d;draw()}};
+}
+function openPick(start,cb,clear){
+  onClear=clear;$('pickClear').hidden=!clear;
+  calendar($('pickCal'),start,d=>{$('pick').classList.remove('show');cb(d)});
+  $('pick').classList.add('show');$('pickCancel').focus();
+}
+
+const $=id=>document.getElementById(id);
+const CK_OFF='<svg class="ck" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.25" stroke="#4A4A4A" stroke-width="1.5"/></svg>';
+const CK_ON='<svg class="ck" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#D4B483"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+$('tabs').innerHTML=P.map(([k,l])=>`<button class="tab" role="tab" data-p="${k}">${l}</button>`).join('');
+
+function render(){
+  const today=new Date();
+  $('today').textContent=label('DAY',today).toUpperCase();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.p===period));
+  $('ptitle').textContent=label(period,anchor);
+  $('calBlock').hidden=!calMode;$('periodBlock').hidden=calMode;
+  $('calToggle').setAttribute('aria-pressed',calMode);
+  if(calMode)cal.set(anchor);
+  const ap=active(),k=key(ap,anchor),day=iso(anchor);
+  shown=tasks.filter(t=>(t.period===ap&&t.key===k)||(calMode&&t.due===day)).sort((a,b)=>(a.done-b.done)||((a.due||'9999')<(b.due||'9999')?-1:1));
+  const d=shown.filter(t=>t.done).length;
+  $('barfill').style.width=shown.length?`${d/shown.length*100}%`:'0';
+  $('ptext').textContent=[calMode?label('DAY',anchor):'',shown.length?`${d} / ${shown.length} selesai`:''].filter(Boolean).join('  ·  ');
+  $('list').innerHTML=shown.length?shown.map((t,i)=>{
+    const parts=[];
+    if(t.period!==ap)parts.push('Target '+P.find(p=>p[0]===t.period)[1].toLowerCase());
+    if(t.due)parts.push('Tenggat '+short(parse(t.due)));
+    const late=!t.done&&t.due&&t.due<iso(today);
+    const dd=parts.length?`<span class="rd${late?' late':''}">${parts.join(' · ')}</span>`:'';
+    return `<button class="row${t.done?' done':''}" data-i="${i}" aria-pressed="${t.done}">${t.done?CK_ON:CK_OFF}<span><span class="rt">${esc(t.title)}</span>${dd}</span></button>`;
+  }).join(''):'<div class="empty">Belum ada target.<br>Tulis satu di bawah.</div>';
+  $('duetxt').textContent=due?short(parse(due)):'Tanggal';
+  $('datebtn').classList.toggle('on',!!due);
+  renderWidget();
+}
+
+function renderWidget(){
+  const today=new Date(),k=key('DAY',today);
+  const w=tasks.filter(t=>t.period==='DAY'&&t.key===k).sort((a,b)=>a.done-b.done);
+  $('wdate').textContent=label('DAY',today).toUpperCase();
+  $('wcount').textContent=w.length?`${w.filter(t=>t.done).length}/${w.length}`:'';
+  $('wlist').innerHTML=w.length?w.map(t=>`<button class="wr${t.done?' done':''}" data-id="${t.id}">${t.done?CK_ON:CK_OFF}<span>${esc(t.title)}</span></button>`).join('')
+    :'<div class="empty" style="font-size:12px">Belum ada target hari ini</div>';
+  const c=`${pad(today.getHours())}:${pad(today.getMinutes())}`;$('clock').textContent=c;$('clock2').textContent=c;
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){period=b.dataset.p;render()}});
+$('prev').onclick=()=>{anchor=shift(period,anchor,-1);render()};
+$('next').onclick=()=>{anchor=shift(period,anchor,1);render()};
+$('plabel').onclick=()=>openPick(anchor,d=>{anchor=d;render()},null);
+$('datebtn').onclick=()=>openPick(due?parse(due):anchor,d=>{due=iso(d);render()},()=>{due=null;render()});
+$('pickCancel').onclick=()=>$('pick').classList.remove('show');
+$('pickClear').onclick=()=>{$('pick').classList.remove('show');onClear&&onClear()};
+$('calToggle').onclick=()=>{calMode=!calMode;if(calMode)cal=calendar($('calBlock'),anchor,d=>{anchor=d;render()});render()};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('input').value.trim();if(!v)return;
+  const ap=active();
+  tasks.push({id:id++,title:v,period:ap,key:key(ap,anchor),due,done:false});
+  $('input').value='';due=null;render();
+};
+
+let timer=null,longFired=false;
+const list=$('list');
+list.addEventListener('pointerdown',e=>{
+  const r=e.target.closest('.row');if(!r)return;longFired=false;
+  timer=setTimeout(()=>{longFired=true;pending=shown[r.dataset.i];$('sheetmsg').textContent=`Hapus "${pending.title}"?`;$('sheet').classList.add('show');$('cancel').focus()},500);
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>list.addEventListener(ev,()=>clearTimeout(timer)));
+list.addEventListener('contextmenu',e=>e.preventDefault());
+list.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r||longFired)return;const t=shown[r.dataset.i];t.done=!t.done;render()});
+$('cancel').onclick=()=>$('sheet').classList.remove('show');
+$('confirm').onclick=()=>{tasks.splice(tasks.indexOf(pending),1);$('sheet').classList.remove('show');render()};
+
+$('wlist').addEventListener('click',e=>{const b=e.target.closest('.wr');if(!b)return;const t=tasks.find(x=>x.id===+b.dataset.id);t.done=!t.done;render()});
+$('wopen').onclick=()=>{period='DAY';anchor=new Date();render()};
+
+$('calToggle').click(); // preview dibuka langsung di mode kalender
+}
+</script>
+</body>
+</html>

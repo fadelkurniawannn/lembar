@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TargetKu</string>
+    <string name="title">Target</string>
+    <string name="date">Tanggal</string>
+    <string name="hint">Tambah target…</string>
+    <string name="empty">Belum ada target.\nTulis satu di bawah.</string>
+    <string name="prev">Periode sebelumnya</string>
+    <string name="next">Periode berikutnya</string>
+    <string name="add">Tambah</string>
+    <string name="prev_month">Bulan sebelumnya</string>
+    <string name="next_month">Bulan berikutnya</string>
+    <string name="cal_mode">Mode kalender</string>
+    <string name="cancel">Batal</string>
+    <string name="no_date">Tanpa tanggal</string>
+    <string name="today">Hari ini</string>
+    <string name="widget_empty">Belum ada target hari ini</string>
+    <string name="widget_desc">Target harian dengan checklist</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AMOLED: hitam murni, piksel mati -->
+    <color name="bg">#000000</color>
+    <color name="surface">#0B0B0B</color>
+    <color name="line">#1C1C1C</color>
+    <color name="text">#EDEDED</color>
+    <color name="muted">#8A8A8A</color>
+    <color name="out">#3D3D3D</color>
+    <color name="accent">#D4B483</color>
+    <color name="danger">#E8857A</color>
+</resources>
